@@ -52,7 +52,11 @@ def inicializar_banco() -> None:
             )
 
         try:
-            admin_email = validar_email(admin_email_raw)
+            admin_email = (
+                "admin"
+                if admin_email_raw.lower() == "admin"
+                else validar_email(admin_email_raw)
+            )
             validar_senha_forte(admin_password)
             admin_nome = validar_nome(
                 os.getenv("ADMIN_NOME")

@@ -9,6 +9,8 @@
 *.pfx
 secrets/
 .secrets/
+ACESSO.txt
+PROJETO_PJ_LOCAL/
 
 # Banco de dados e dados clínicos sensíveis
 instance/

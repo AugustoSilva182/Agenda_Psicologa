@@ -118,8 +118,11 @@ class BaseConfig:
     WORK_END_HOUR: int = _env_int("WORK_END_HOUR", 18)
     SLOT_DURATION_MINUTES: int = _env_int("SLOT_DURATION_MINUTES", 60)
 
+    # Servidor padrão
+    DEFAULT_PORT: int = 5000
+
     # Dados institucionais da profissional
-    PSICOLOGA_NOME: str = os.getenv("PSICOLOGA_NOME", "Dra. Helena Martins")
+    PSICOLOGA_NOME: str = os.getenv("PSICOLOGA_NOME", "Michele Porfirio")
     PSICOLOGA_EMAIL: str = os.getenv("PSICOLOGA_EMAIL", "")
     PSICOLOGA_WHATSAPP: str = os.getenv("PSICOLOGA_WHATSAPP", "")
 
@@ -168,13 +171,12 @@ class DevelopmentConfig(BaseConfig):
     def __init__(self) -> None:
         chave = os.getenv("SECRET_KEY", "").strip()
         if not chave:
-            self.SECRET_KEY = secrets.token_hex(32)
+            chave = secrets.token_hex(32)
             logger.warning(
                 "SECRET_KEY não definida no ambiente; gerada chave efêmera "
                 "para desenvolvimento. Defina SECRET_KEY no .env para manter sessões entre reinícios."
             )
-        else:
-            self.SECRET_KEY = chave
+        self.SECRET_KEY = chave
 
 
 class TestingConfig(BaseConfig):

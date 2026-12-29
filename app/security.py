@@ -18,6 +18,7 @@ from flask import (
     Response,
     abort,
     current_app,
+    flash,
     g,
     jsonify,
     redirect,
@@ -309,6 +310,36 @@ def profissional_required(func: Callable[..., Any]) -> Callable[..., Any]:
                 detalhes=f"Rota: {request.path}",
             )
             abort(403, description="Acesso restrito à profissional responsável.")
+        return func(*args, **kwargs)
+
+    return wrapper
+
+
+def cliente_required(func: Callable[..., Any]) -> Callable[..., Any]:
+    """Exige usuário autenticado com perfil `paciente` (isola a área do cliente)."""
+
+    @wraps(func)
+    def wrapper(*args: Any, **kwargs: Any) -> Any:
+        usuario = get_current_user()
+        if usuario is None:
+            destino = request.full_path if request.query_string else request.path
+            destino = destino.rstrip("?")
+            if is_safe_redirect_url(destino):
+                return redirect(url_for("cliente.login", next=destino))
+            return redirect(url_for("cliente.login"))
+        if usuario.is_profissional:
+            log_audit(
+                "acesso_cliente_negado_profissional",
+                usuario_id=usuario.id,
+                detalhes=f"Rota: {request.path}",
+            )
+            if request.method in _MUTATING_METHODS:
+                abort(403, description="Ação exclusiva da área do cliente.")
+            flash(
+                "Você está conectado como administrador. A área do cliente é exclusiva para pacientes.",
+                "info",
+            )
+            return redirect(url_for("admin.painel"))
         return func(*args, **kwargs)
 
     return wrapper

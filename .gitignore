@@ -15,6 +15,7 @@
 *.pfx
 secrets/
 .secrets/
+ACESSO.txt
 
 # Banco de dados local e dados clínicos sensíveis (LGPD)
 instance/
@@ -62,3 +63,6 @@ desktop.ini
 # IDEs locais
 .vscode/
 .idea/
+
+# Cópia local de execução (contém .env e banco SQLite)
+PROJETO_PJ_LOCAL/

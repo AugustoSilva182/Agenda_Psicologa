@@ -2256,7 +2256,7 @@ def build_internal_story(ss: StyleSheet1) -> List[Flowable]:
         ["DATABASE_URL", "Não", "(vazio = SQLite WAL)", "URI SQLAlchemy (prod: postgresql://user:pass@host/db?sslmode=require)."],
         ["SESSION_COOKIE_SECURE", "Prod", "true (forçado em prod)", "Exige HTTPS para envio do cookie de sessão."],
         ["BCRYPT_ROUNDS / RATE_LIMIT_ENABLED", "Não", "12 / true", "Custo bcrypt (mín. 12 em prod) e ativação do RateLimiter."],
-        ["PSICOLOGA_NOME / EMAIL / WHATSAPP", "Não", "Dra. Helena Martins", "Dados institucionais e destino dos alertas bilaterais."],
+        ["PSICOLOGA_NOME / EMAIL / WHATSAPP", "Não", "Michele Porfirio", "Dados institucionais e destino dos alertas bilaterais."],
         ["ADMIN_EMAIL / ADMIN_PASSWORD", "Opcional", "(somente no init_db.py)", "Provisiona/atualiza conta profissional sem senha padrão no código."],
         ["EMAIL_MODE / EMAIL_HOST / PORT", "SMTP", "mock (ou auto/smtp)", "Modo e servidor SMTP (587 STARTTLS ou 465 SSL)."],
         ["EMAIL_USER / PASS / USE_TLS / SSL", "SMTP", "usuario / senha-de-app", "Credenciais SMTP carregadas apenas do ambiente (EMAIL_FROM opcional)."],

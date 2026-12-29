@@ -46,8 +46,8 @@ class BaseAppTestCase(unittest.TestCase):
         super().setUp()
         rate_limiter.reset()
         self.app = create_app("testing")
-        self.app.config["PSICOLOGA_NOME"] = "Dra. Helena Martins"
-        self.app.config["PSICOLOGA_EMAIL"] = "helena.psicologa@exemplo.test"
+        self.app.config["PSICOLOGA_NOME"] = "Michele Porfirio"
+        self.app.config["PSICOLOGA_EMAIL"] = "michele.porfirio@exemplo.test"
         self.app.config["PSICOLOGA_WHATSAPP"] = "(11) 98888-7777"
         self.app_context = self.app.app_context()
         self.app_context.push()
@@ -105,8 +105,8 @@ class BaseAppTestCase(unittest.TestCase):
 
     def criar_profissional(
         self,
-        nome: str = "Dra. Helena Martins",
-        email: str = "helena.psicologa@exemplo.test",
+        nome: str = "Michele Porfirio",
+        email: str = "michele.porfirio@exemplo.test",
         telefone: str = "(11) 98888-7777",
         senha: str | None = None,
     ) -> Usuario:

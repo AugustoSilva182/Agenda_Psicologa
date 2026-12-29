@@ -59,8 +59,8 @@ class TestNotifications(BaseAppTestCase):
     def test_smtp_starttls_envia_email_bilateral_com_dados_corretos(self) -> None:
         paciente, agendamento = self._criar_agendamento_orm()
         cfg = {
-            "PSICOLOGA_NOME": "Dra. Helena Martins",
-            "PSICOLOGA_EMAIL": "helena.psicologa@exemplo.test",
+            "PSICOLOGA_NOME": "Michele Porfirio",
+            "PSICOLOGA_EMAIL": "michele.porfirio@exemplo.test",
             "PSICOLOGA_WHATSAPP": "(11) 98888-7777",
             "EMAIL_MODE": "smtp",
             "EMAIL_HOST": "smtp.exemplo.test",
@@ -101,9 +101,9 @@ class TestNotifications(BaseAppTestCase):
         corpo_paciente = msg_paciente.get_content()
         self.assertIn(data_fmt, corpo_paciente)
         self.assertIn(hora_fmt, corpo_paciente)
-        self.assertIn("Dra. Helena Martins", corpo_paciente)
+        self.assertIn("Michele Porfirio", corpo_paciente)
 
-        msg_prof = por_destino["helena.psicologa@exemplo.test"]
+        msg_prof = por_destino["michele.porfirio@exemplo.test"]
         corpo_prof = msg_prof.get_content()
         self.assertIn(paciente.nome, corpo_prof)
         self.assertIn(data_fmt, corpo_prof)

@@ -14,12 +14,15 @@ def _env_bool(nome: str, padrao: bool = False) -> bool:
     return valor.strip().lower() in {"1", "true", "yes", "sim", "on"}
 
 
+DEFAULT_HOST = "127.0.0.1"
+DEFAULT_PORT = 5000
+
 app = create_app(os.getenv("FLASK_ENV"))
 
 if __name__ == "__main__":
     env_nome = (os.getenv("FLASK_ENV") or "development").strip().lower()
-    host = os.getenv("FLASK_HOST", "127.0.0.1")
-    port = int(os.getenv("FLASK_PORT", "5000"))
+    host = os.getenv("FLASK_HOST", DEFAULT_HOST)
+    port = int(os.getenv("FLASK_PORT", str(DEFAULT_PORT)))
     # Nunca permite ativar o debugger interativo Werkzeug em produção.
     debug = _env_bool("FLASK_DEBUG", False) and env_nome not in {"production", "prod"}
     app.run(host=host, port=port, debug=debug)

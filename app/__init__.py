@@ -131,11 +131,13 @@ def create_app(config_name: str | None = None) -> Flask:
     from app.routes.admin import admin_bp
     from app.routes.agenda import agenda_bp
     from app.routes.auth import auth_bp
+    from app.routes.cliente import cliente_bp
     from app.routes.health import health_bp
 
     app.register_blueprint(health_bp)
     app.register_blueprint(auth_bp)
     app.register_blueprint(agenda_bp)
+    app.register_blueprint(cliente_bp)
     app.register_blueprint(admin_bp)
 
     # Contexto global para templates Jinja2

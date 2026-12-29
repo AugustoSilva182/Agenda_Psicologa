@@ -30,6 +30,9 @@ Aplicação web responsiva, segura e **100% self-hosted** para agendamento onlin
   - Disparo paralelo via `ThreadPoolExecutor` (síncrono por padrão ou assíncrono com `NOTIFICATIONS_ASYNC=true`) **somente após** o `commit` no banco.
   - Envio de e-mail via **SMTP (STARTTLS/SSL)** ou modo `mock` e WhatsApp via **Twilio**, **Evolution API** ou modo `mock`.
   - O campo opcional `observacoes` **não é enviado** por e-mail nem WhatsApp (minimização LGPD).
+- **Área do Cliente (`/cliente/login`, `/cliente`, `/cliente/agendar`, `/cliente/agendamentos/<id>/cancelar`):**
+  - Portal exclusivo de pacientes com login dedicado e isolamento por RBAC (`@cliente_required`), bloqueando acesso administrativo com `403`.
+  - Agendamento por formulário direto (data e hora) ou diretamente pela grade semanal/diária, além de cancelamento das próprias consultas futuras.
 - **Painel da Profissional (`/painel`, `/painel/bloqueios`, `/painel/bloqueios/<id>/remover`):**
   - Acesso restrito por RBAC (`@profissional_required`).
   - Indicadores operacionais, listagem de consultas confirmadas com nome e WhatsApp do paciente, cancelamento administrativo, gestão de bloqueios/folgas, próximos feriados nacionais e últimos 30 eventos de `audit_logs`.
@@ -64,6 +67,7 @@ PJ_Psicologa/
 |   |   |-- health.py                  # GET /health
 |   |   |-- auth.py                    # /login, /cadastro, /logout, /perfil
 |   |   |-- agenda.py                  # /, /agenda, /agendar, /agendamentos/<id>/cancelar
+|   |   |-- cliente.py                 # /cliente/login, /cliente, /cliente/agendar, /cliente/agendamentos/<id>/cancelar
 |   |   `-- admin.py                   # /painel, /painel/bloqueios, /painel/bloqueios/<id>/remover
 |   |-- services/
 |   |   |-- __init__.py
@@ -75,6 +79,7 @@ PJ_Psicologa/
 |   |   |-- base.html
 |   |   |-- auth/                      # login.html, cadastro.html, perfil.html
 |   |   |-- agenda/                    # index.html
+|   |   |-- cliente/                   # login.html, portal.html
 |   |   |-- admin/                     # painel.html
 |   |   `-- errors/                    # error.html
 |   `-- static/
@@ -88,6 +93,13 @@ PJ_Psicologa/
 |   |-- security_check.py              # Scanner SecOps estático (stdlib, 7 verificações)
 |   |-- pre-commit-hook.sh             # Hook Git local contra vazamento de segredos/bancos
 |   `-- generate_docs_pdf.py           # Gerador da documentação técnica em PDF (ReportLab)
+|-- tests/
+|   |-- base.py                        # Base de testes e fixtures isoladas
+|   |-- test_agenda.py                 # Agenda, feriados, bloqueios e double-booking
+|   |-- test_auth.py                   # Autenticação, cadastro, perfil e rate limit
+|   |-- test_cliente.py                # Área do Cliente, RBAC isolado e CSRF
+|   |-- test_notifications.py          # SMTP, Twilio/Evolution, mock e sanitização CRLF
+|   `-- test_security.py               # CSP, CSRF, XSS, SQLi, RBAC e auditoria
 |-- .dockerignore
 |-- .env.example                       # Modelo de variáveis de ambiente (sem segredos)
 |-- .gitattributes
@@ -132,9 +144,9 @@ python -c "import secrets; print(secrets.token_hex(32))"
 python scripts/init_db.py
 
 # 5b. (Opcional) Provisionar ou atualizar a conta da profissional
-$env:ADMIN_EMAIL="dra.helena@exemplo.com"
-$env:ADMIN_PASSWORD="TroquePorUmaSenhaForte!2026"
-$env:ADMIN_NOME="Dra. Helena Martins"
+$env:ADMIN_EMAIL="michele.porfirio@exemplo.com"
+$env:ADMIN_PASSWORD="<SENHA>"
+$env:ADMIN_NOME="Michele Porfirio"
 $env:ADMIN_WHATSAPP="(11) 99999-0000"
 python scripts/init_db.py
 Remove-Item Env:ADMIN_PASSWORD
@@ -164,9 +176,9 @@ python -c "import secrets; print(secrets.token_hex(32))"
 python scripts/init_db.py
 
 # 5b. (Opcional) Provisionar ou atualizar a conta da profissional
-ADMIN_EMAIL="dra.helena@exemplo.com" \
-ADMIN_PASSWORD="TroquePorUmaSenhaForte!2026" \
-ADMIN_NOME="Dra. Helena Martins" \
+ADMIN_EMAIL="michele.porfirio@exemplo.com" \
+ADMIN_PASSWORD="<SENHA>" \
+ADMIN_NOME="Michele Porfirio" \
 ADMIN_WHATSAPP="(11) 99999-0000" \
 python scripts/init_db.py
 
@@ -193,8 +205,8 @@ Para provisionar a conta da profissional via container sem manter `ADMIN_PASSWOR
 
 ```bash
 docker compose exec \
-  -e ADMIN_EMAIL="dra.helena@exemplo.com" \
-  -e ADMIN_PASSWORD="TroquePorUmaSenhaForte!2026" \
+  -e ADMIN_EMAIL="michele.porfirio@exemplo.com" \
+  -e ADMIN_PASSWORD="<SENHA>" \
   web python scripts/init_db.py
 ```
 
@@ -234,9 +246,9 @@ python scripts/generate_docs_pdf.py
 ## Controles SecOps / DevOps e Conformidade LGPD
 
 - **Autenticação e Sessão:** `bcrypt` (custo mínimo 12 em produção), política de senha forte, mitigação anti-timing no login, cookies `HttpOnly`, `SameSite=Lax`, `Secure` (obrigatório em produção), `session.clear()` no login/logout e expiração de 8 horas.
-- **Autorização e Integridade:** CSRF global com `hmac.compare_digest` em métodos mutáveis (`POST`/`PUT`/`PATCH`/`DELETE`), RBAC em `/painel*`, verificação de ownership no cancelamento, validação anti-*open redirect* (`is_safe_redirect_url`) e índice único parcial contra *double-booking*.
+- **Autorização e Integridade:** CSRF global com `hmac.compare_digest` em métodos mutáveis (`POST`/`PUT`/`PATCH`/`DELETE`), RBAC em `/painel*` (`@profissional_required`) e na Área do Cliente (`@cliente_required`), verificação de ownership no cancelamento, validação anti-*open redirect* (`is_safe_redirect_url`) e índice único parcial contra *double-booking*.
 - **Hardening HTTP e CSP:** `Content-Security-Policy` estrito (`default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'`), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Resource-Policy: same-origin`, `HSTS` em HTTPS/produção e `Cache-Control: no-store` + `Pragma: no-cache` + `Expires: 0` em rotas dinâmicas.
-- **Rate Limiting e Erros:** janela deslizante thread-safe em `/login`, `/cadastro` e `/agendar`; páginas genéricas para `400`, `403`, `404`, `405`, `413`, `429` e `500` sem vazamento de stack trace.
+- **Rate Limiting e Erros:** janela deslizante thread-safe em `/login`, `/cadastro`, `/agendar`, `/cliente/login` e `/cliente/agendar`; páginas genéricas para `400`, `403`, `404`, `405`, `413`, `429` e `500` sem vazamento de stack trace.
 - **Minimização LGPD e Auditoria:** sem prontuário clínico; `observacoes` não sai em e-mail/WhatsApp; e-mails e telefones mascarados em logs; sanitização CRLF e ocultação automática de segredos em `audit_logs`.
 - **Container & CI:** imagem `python:3.11-slim` com `appuser` não-root, `gunicorn` com `--worker-tmp-dir /tmp`, `HEALTHCHECK` em `/health`, `read_only: true`, `cap_drop: [ALL]`, `no-new-privileges:true` e workflow GitHub Actions (`CI SecOps`).
 

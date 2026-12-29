@@ -70,7 +70,9 @@ def login_post() -> Response | str:
     next_raw = request.form.get("next") or request.args.get("next") or ""
     next_url = next_raw if is_safe_redirect_url(next_raw) else ""
 
-    email_raw = request.form.get("email", "").strip().lower()
+    email_raw = (
+        request.form.get("email") or request.form.get("usuario") or ""
+    ).strip().lower()
     senha = request.form.get("senha", "")
 
     if not email_raw or not senha:

@@ -25,6 +25,9 @@
 
       <nav class="site-nav" aria-label="Navegação principal">
         {% if current_user %}
+          {% if not current_user.is_profissional %}
+            <a class="nav-link {% if request.endpoint == 'cliente.portal' %}nav-link-active{% endif %}" href="{{ url_for('cliente.portal') }}">Área do Cliente</a>
+          {% endif %}
           <a class="nav-link {% if request.endpoint == 'agenda.index' %}nav-link-active{% endif %}" href="{{ url_for('agenda.index') }}">Agenda</a>
           {% if current_user.is_profissional %}
             <a class="nav-link {% if request.endpoint == 'admin.painel' %}nav-link-active{% endif %}" href="{{ url_for('admin.painel') }}">Painel</a>
@@ -35,6 +38,7 @@
             <button type="submit" class="btn btn-outline btn-sm">Sair</button>
           </form>
         {% else %}
+          <a class="nav-link {% if request.endpoint in ('cliente.login', 'cliente.login_post') %}nav-link-active{% endif %}" href="{{ url_for('cliente.login') }}">Área do Cliente</a>
           <a class="nav-link {% if request.endpoint in ('auth.login', 'auth.login_post') %}nav-link-active{% endif %}" href="{{ url_for('auth.login') }}">Entrar</a>
           <a class="btn btn-primary btn-sm" href="{{ url_for('auth.cadastro') }}">Criar Conta</a>
         {% endif %}

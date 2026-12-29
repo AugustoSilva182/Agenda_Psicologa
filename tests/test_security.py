@@ -93,7 +93,7 @@ class TestSecurity(BaseAppTestCase):
 
     def test_headers_de_seguranca_e_csp_sem_unsafe(self) -> None:
         paciente = self.criar_paciente()
-        rotas_publicas = ["/login", "/cadastro", "/health"]
+        rotas_publicas = ["/login", "/cadastro", "/cliente/login", "/health"]
         for rota in rotas_publicas:
             with self.subTest(rota=rota):
                 resp = self.client.get(rota)
@@ -127,6 +127,11 @@ class TestSecurity(BaseAppTestCase):
         paginas = []
         paginas.append(("/login", self.client.get("/login").get_data(as_text=True)))
         paginas.append(("/cadastro", self.client.get("/cadastro").get_data(as_text=True)))
+        paginas.append(("/cliente/login", self.client.get("/cliente/login").get_data(as_text=True)))
+
+        self.login(paciente.email)
+        paginas.append(("/cliente", self.client.get("/cliente").get_data(as_text=True)))
+        self.logout()
 
         self.login(profissional.email)
         for path in ("/agenda", "/perfil", "/painel"):

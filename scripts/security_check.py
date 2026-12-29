@@ -30,6 +30,7 @@ EXCLUDED_DIRS = {
     "htmlcov",
     ".pytest_cache",
     "docs",
+    "PROJETO_PJ_LOCAL",
 }
 SECRET_SCAN_EXCLUDED_FILES = {
     ".env.example",
